@@ -1,8 +1,11 @@
 (() => {
 // Keep root links usable when someone opens the downloaded site from disk.
 if(location.protocol==='file:'){
- for(const link of document.querySelectorAll('a[href="./"],a[href^="./#"]')){
-  link.setAttribute('href','index.html'+link.hash);
+ for(const link of document.querySelectorAll('a[href]')){
+  const href=link.getAttribute('href');
+  if(/^(?:\.\/|\.\.\/|(?:\.\.\/)?(?:works|contacts)\/)(?:#.*)?$/.test(href)){
+   link.setAttribute('href',href.replace(/#.*$/,'')+'index.html'+link.hash);
+  }
  }
 }else if(/^https?:$/.test(location.protocol)&&location.pathname.endsWith('/index.html')){
  // GitHub Pages also serves the explicit filename; clean it up without a reload.
