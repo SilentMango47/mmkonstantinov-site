@@ -15,12 +15,7 @@ function init(){
  const activeMain=document.querySelector('main:not([hidden])'); if(!activeMain)return;
  const cards=[...activeMain.querySelectorAll('[data-photo]')], viewer=document.querySelector('#viewer'), image=document.querySelector('#full-image'), prev=document.querySelector('#prev'), next=document.querySelector('#next');let index=0,opener=null,swipe=null;
  if(!viewer||!image||!prev||!next)return;
- const toolbar=viewer.querySelector('.viewer-top');
- const original=toolbar.querySelector('.viewer-original')||document.createElement('a');
- original.className='viewer-original';original.textContent='Открыть оригинал';
- original.target='_blank';original.rel='noopener';
- original.setAttribute('aria-label','Открыть оригинал фото в новой вкладке');
- if(cards.length&&!original.isConnected)toolbar.prepend(original);
+
  image.draggable=false;
  image.oncontextmenu=e=>{if(e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches){swipe=null;e.preventDefault();}};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,7 +23,7 @@ function init(){
  function display(i){
   if(i<0||i>=cards.length)return;
   const a=cards[i];index=i;
-  photoAnimation?.cancel();image.src=a.href;original.href=a.href;image.alt=a.querySelector('img').alt;prev.disabled=i===0;next.disabled=i===cards.length-1;
+  photoAnimation?.cancel();image.src=a.href;image.alt=a.querySelector('img').alt;prev.disabled=i===0;next.disabled=i===cards.length-1;
   if(!viewer.open||typeof image.animate!=='function'||reduced.matches)return;
   image.decode().then(()=>{
    if(!viewer.open||index!==i||image.src!==a.href||reduced.matches)return;
