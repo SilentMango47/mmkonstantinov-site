@@ -1,9 +1,10 @@
 (() => {
-let stripObserver;
+let stripObserver, touchHandlers;
 function init(){
  stripObserver?.disconnect();
+ touchHandlers?.abort();
  const activeMain=document.querySelector('main:not([hidden])'); if(!activeMain)return;
- const cards=[...activeMain.querySelectorAll('[data-photo]')], viewer=document.querySelector('#viewer'), image=document.querySelector('#full-image'), prev=document.querySelector('#prev'), next=document.querySelector('#next');let index=0,opener=null,startX=0;
+ const cards=[...activeMain.querySelectorAll('[data-photo]')], viewer=document.querySelector('#viewer'), image=document.querySelector('#full-image'), prev=document.querySelector('#prev'), next=document.querySelector('#next');let index=0,opener=null,swipe=null;
  if(!viewer||!image||!prev||!next)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let photoAnimation;
@@ -18,7 +19,25 @@ function init(){
   }).catch(()=>{});
  }
  for(const a of cards)a.onclick=e=>{if(typeof viewer.showModal!=='function'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();opener=a;display(cards.indexOf(a));viewer.showModal();document.querySelector('#close').focus();};
- prev.onclick=()=>display(index-1);next.onclick=()=>display(index+1);document.querySelector('#close').onclick=()=>viewer.close();viewer.onclose=()=>{image.removeAttribute('src');opener?.focus({preventScroll:true})};viewer.onkeydown=e=>{if(e.key==='ArrowLeft'){e.preventDefault();display(index-1)}if(e.key==='ArrowRight'){e.preventDefault();display(index+1)}};image.ontouchstart=e=>startX=e.changedTouches[0].clientX;image.ontouchend=e=>{const delta=e.changedTouches[0].clientX-startX;if(Math.abs(delta)>50)display(index+(delta<0?1:-1))};
+ prev.onclick=()=>display(index-1);next.onclick=()=>display(index+1);document.querySelector('#close').onclick=()=>viewer.close();viewer.onclose=()=>{swipe=null;image.removeAttribute('src');opener?.focus({preventScroll:true})};viewer.onkeydown=e=>{if(e.key==='ArrowLeft'){e.preventDefault();display(index-1)}if(e.key==='ArrowRight'){e.preventDefault();display(index+1)}};
+ // Preserve native pinch zoom. Only an unzoomed, one-finger horizontal swipe changes photos.
+ const zoomed=()=> (window.visualViewport?.scale ?? 1)>1.01;
+ touchHandlers=new AbortController();
+ const touchOptions={passive:true,signal:touchHandlers.signal};
+ viewer.addEventListener('touchstart',e=>{
+  swipe=null;
+  if(e.target!==image||e.touches.length!==1||zoomed())return;
+  const {identifier,clientX,clientY}=e.touches[0];swipe={identifier,clientX,clientY};
+ },touchOptions);
+ viewer.addEventListener('touchmove',e=>{if(e.touches.length!==1||zoomed())swipe=null;},touchOptions);
+ viewer.addEventListener('touchcancel',()=>{swipe=null;},touchOptions);
+ viewer.addEventListener('touchend',e=>{
+  const start=swipe;swipe=null;
+  if(!start||e.touches.length!==0||e.changedTouches.length!==1||zoomed())return;
+  const end=e.changedTouches[0];if(end.identifier!==start.identifier)return;
+  const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))display(index+(dx<0?1:-1));
+ },touchOptions);
  const strip=activeMain.querySelector('.photo-strip');if(strip){const left=activeMain.querySelector('[data-scroll="-1"]'),right=activeMain.querySelector('[data-scroll="1"]');const update=()=>{left.disabled=strip.scrollLeft<2;right.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2};for(const b of [left,right])b.onclick=()=>{const direction=Number(b.dataset.scroll),behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';if(matchMedia('(max-width:680px)').matches){const base=strip.getBoundingClientRect().left;const positions=[...strip.querySelectorAll('.work')].map(el=>el.getBoundingClientRect().left-base+strip.scrollLeft);const target=direction>0?positions.find(x=>x>strip.scrollLeft+3):positions.slice().reverse().find(x=>x<strip.scrollLeft-3);strip.scrollTo({left:target??(direction>0?strip.scrollWidth:0),behavior});}else strip.scrollBy({left:direction*strip.clientWidth*.85,behavior});};strip.onscroll=update;if(typeof ResizeObserver!=='undefined'){stripObserver=new ResizeObserver(update);stripObserver.observe(strip);}else window.addEventListener('resize',update,{passive:true});update();}
 }
 window.initMMK=init;init();

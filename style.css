@@ -66,11 +66,12 @@ figure,h1,h2,h3,p{margin:0}
 .restoration .service-grid h3{grid-column:2;grid-row:1}
 .restoration .service-grid p{grid-column:2;grid-row:2}
 .portfolio{background:var(--paper)}
-.portfolio .section-inner,body[data-page="works.html"] .section-inner{max-width:1760px}
+
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:30px}
 .strip-wrap{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:14px}
 .arrow{display:grid;place-items:center;background:var(--ink);color:#fff;width:100%;height:64px;font-size:30px;line-height:1;transition:background .2s,transform .2s}
-.arrow:hover:not(:disabled){background:#46443e}
+@media(hover:hover) and (pointer:fine){.arrow:hover:not(:disabled){background:#46443e}}
+.arrow,.viewer-stage button{-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none}
 .arrow:active:not(:disabled){transform:scale(.94)}
 .arrow:disabled{background:#e8e5df;color:#827f78;cursor:default}
 .photo-strip{display:flex;gap:14px;min-width:0;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;--strip-height:clamp(220px,27vw,400px)}
@@ -85,7 +86,7 @@ figure,h1,h2,h3,p{margin:0}
 .page-intro{padding-block:clamp(50px,6vw,88px) 38px}
 .page-intro h1{font-weight:500;letter-spacing:-.055em;line-height:1.05;font-size:clamp(46px,6vw,86px)}
 .page-intro p{font-size:clamp(18px,1.45vw,22px);line-height:1.55;max-width:74ch;margin-top:20px;color:#41413c}
-.mosaic{columns:3;column-gap:18px;margin-bottom:64px;max-width:1760px}
+.mosaic{columns:3;column-gap:18px;margin-bottom:64px}
 .mosaic .work{break-inside:avoid;margin-bottom:18px}
 .mosaic img{width:100%;height:auto}
 .bottom-call{padding-block:38px;background:var(--stone)}
@@ -121,7 +122,7 @@ dialog::backdrop{background:var(--ink)}
 .viewer-top button{display:flex;gap:10px;align-items:center}
 .viewer-stage{flex:1;min-height:0;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;width:100%;max-width:1760px;margin-inline:auto}
 .viewer-stage img{width:100%;height:100%;min-height:0;object-fit:contain;max-height:min(1050px,calc(100dvh - 100px))}
-.viewer-stage button{font-size:28px;height:48px}
+.viewer-stage button{font-size:28px;height:48px;color:inherit}
 .viewer-stage button:disabled{opacity:.3}
 body:has(dialog[open]){overflow:hidden}
 /* Native cross-page transition when supported, plus lightweight fallback. */
