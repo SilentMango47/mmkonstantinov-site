@@ -15,9 +15,6 @@ function init(){
  const activeMain=document.querySelector('main:not([hidden])'); if(!activeMain)return;
  const cards=[...activeMain.querySelectorAll('[data-photo]')], viewer=document.querySelector('#viewer'), image=document.querySelector('#full-image'), prev=document.querySelector('#prev'), next=document.querySelector('#next');let index=0,opener=null,swipe=null;
  if(!viewer||!image||!prev||!next)return;
-
- image.draggable=false;
- image.oncontextmenu=e=>{if(e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches){swipe=null;e.preventDefault();}};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let photoAnimation;
  function display(i){
