@@ -349,3 +349,14 @@ dialog{padding:12px}
 }
 @keyframes mmk-rise{from{opacity:.55;translate:0 11px}to{opacity:1;translate:0 0}}
 @keyframes mmk-photo-in{from{opacity:.72}to{opacity:1}}
+
+/* Hide only the failed photo's paint, not its accessible name or layout. */
+:is(.hero-visual img,.work-image img,#full-image).photo-unavailable{opacity:0!important}
+:is(.hero-visual,.work-image):has(> .photo-unavailable){background:var(--stone)}
+:is(.hero-visual,.mosaic .work-image):has(> .photo-unavailable){position:relative;aspect-ratio:var(--failed-photo-ratio)}
+:is(.hero-visual,.mosaic .work-image) > .photo-unavailable{position:absolute;inset:0;width:100%;height:100%}
+.viewer-stage:has(> .photo-unavailable){background:var(--ink)}
+
+/* Scope selection suppression to photos and gallery controls, not page text. */
+:is(.hero-visual img,.work-image,#full-image){-webkit-touch-callout:none;-webkit-user-drag:none}
+:is(.hero-visual img,.work-image,#full-image,.strip-wrap .arrow,#viewer button){-webkit-user-select:none;user-select:none}
