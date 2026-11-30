@@ -127,5 +127,6 @@ if('IntersectionObserver' in window){
    target.classList.add('mmk-revealed');
   }
  },{threshold:0,rootMargin:'0px 0px -28px 0px'});
- document.querySelectorAll('.editorial-head,.service-grid article,.steps article,.production-detail,.portfolio .section-head>div,.bottom-call .call-copy,.contact-grid article,.mosaic .work').forEach(el=>observer.observe(el));
+ // Contact rows stay stationary when focus moves after an external mail or phone prompt.
+ document.querySelectorAll('.editorial-head,.service-grid article,.steps article,.production-detail,.portfolio .section-head>div,.bottom-call .call-copy,.mosaic .work').forEach(el=>observer.observe(el));
 }
